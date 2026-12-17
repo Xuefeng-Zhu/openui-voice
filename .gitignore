@@ -1,0 +1,17 @@
+PROMPT.md
+run*.out
+run.sh
+node_modules/
+.env
+
+dist/
+*.tgz
+*.log
+.env.*
+*.mp3
+*.wav
+PROMPT_CONTINUE.md
+STATUS.md
+*.mp4
+*.mov
+run*.sh

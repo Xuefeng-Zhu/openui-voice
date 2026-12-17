@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kitchen assistant · openui-voice</title>
+  <style>
+    @font-face {
+      font-family: Instrument;
+      src: url(instrument-sans-latin-wght-normal.woff2);
+      font-weight: 100 900;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #082e2a;
+      --mint: #98ebc5;
+      --gold: #ffcb56;
+      --paper: #faf8ed;
+      --coral: #ff806a;
+    }
+    body {
+      margin: 0;
+      background: radial-gradient(ellipse at 18% 0%, #165749, transparent 68%), var(--ink);
+      color: var(--paper);
+      font:
+        500 19px/1.35 Instrument,
+        sans-serif;
+      min-height: 100vh;
+      padding: 4vh 5vw;
+    }
+    main {
+      max-width: 1340px;
+      margin: auto;
+    }
+    header,
+    .row,
+    form,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    .line {
+      justify-content: space-between;
+    }
+    header {
+      border-bottom: 1px solid #ffffff30;
+      padding-bottom: 22px;
+      margin-bottom: 42px;
+    }
+    header strong {
+      font-size: 26px;
+      letter-spacing: -1px;
+    }
+    em {
+      color: var(--mint);
+      font-style: normal;
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      background: #ffffff10;
+      border: 1px solid #ffffff45;
+      border-radius: 40px;
+      font-weight: 650;
+      padding: 11px 20px;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled),
+    button[aria-pressed="true"],
+    #send {
+      background: var(--mint);
+      color: var(--ink);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    #start,
+    .action {
+      background: var(--gold);
+      color: var(--ink);
+      border-color: transparent;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 762px minmax(0, 1fr);
+      gap: 5%;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 56px;
+      letter-spacing: -2.5px;
+    }
+    h2 {
+      font-size: 29px;
+      letter-spacing: -1px;
+    }
+    #voice {
+      color: var(--mint);
+      font-weight: 650;
+    }
+    #orb {
+      display: inline-block;
+      background: var(--mint);
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      margin-right: 12px;
+      box-shadow: 0 0 0 7px #98ebc522;
+    }
+    .playing #orb {
+      animation: pulse 0.7s ease-in-out infinite alternate;
+    }
+    @keyframes pulse {
+      to {
+        box-shadow:
+          0 0 0 13px #98ebc535,
+          0 0 28px var(--mint);
+      }
+    }
+    #caption {
+      font-size: 24px;
+      min-height: 90px;
+      padding: 10px 0 18px;
+      letter-spacing: -0.35px;
+    }
+    #board {
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 26px;
+      padding: 28px 32px;
+      height: 405px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 15px;
+      overflow: hidden;
+    }
+    #board h2 {
+      font-size: 35px;
+      letter-spacing: -1.4px;
+    }
+    .choices,
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    .dish {
+      border-radius: 20px;
+      border: 2px solid transparent;
+      background: #ffe6a6;
+      text-align: left;
+      padding: 10px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .dish + .dish {
+      background: #c9efda;
+    }
+    .dish b {
+      font-size: 26px;
+      letter-spacing: -0.8px;
+    }
+    .dish small {
+      font-size: 18px;
+      font-weight: 530;
+    }
+    .dish svg {
+      width: 195px;
+    }
+    .dish.hot,
+    #board .dish:hover {
+      border-color: var(--ink);
+    }
+    .reading {
+      background: #ffe5a2;
+      border-radius: 6px;
+    }
+    .selected,
+    .dish.hot {
+      animation: rise 0.32s ease-out;
+    }
+    @keyframes rise {
+      from {
+        transform: translateY(8px);
+        opacity: 0.65;
+      }
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .hero svg {
+      width: 125px;
+      flex: none;
+    }
+    .field,
+    .panel {
+      background: #eeebdc;
+      border-radius: 18px;
+      padding: 18px 21px;
+    }
+    .field.active,
+    .panel.ready {
+      background: #c9efda;
+    }
+    .field.bad,
+    .panel.bad {
+      background: #ffc7ba;
+      box-shadow: inset 0 0 0 3px var(--coral);
+    }
+    .field b,
+    .panel b {
+      font-size: 25px;
+    }
+    .field .line {
+      margin-top: 12px;
+      font-size: 32px;
+      font-weight: 680;
+    }
+    #board button:not(.dish) {
+      border: 1.5px solid var(--ink);
+      padding: 8px 18px;
+    }
+    #board .line button {
+      font-size: 20px;
+    }
+    #board .field button {
+      font-size: 24px;
+      padding: 3px 14px;
+    }
+    #board button:hover {
+      color: white;
+      background: var(--ink);
+    }
+    #board .action {
+      border: none !important;
+    }
+    #board label {
+      display: block;
+      font-size: 22px;
+      margin: 12px 0;
+    }
+    input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: #137254;
+      vertical-align: -2px;
+    }
+    label:has(input:checked) span {
+      text-decoration: line-through;
+    }
+    .step,
+    .chip {
+      background: #eeebdc;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 22px;
+    }
+    .step {
+      margin: 5px 0;
+    }
+    .step.active,
+    .chip.good {
+      background: var(--mint);
+    }
+    .step b {
+      margin-right: 12px;
+    }
+    .chip {
+      display: inline-block;
+      margin: 8px 6px 0 0;
+      padding: 9px 13px;
+    }
+    .chip.missing::first-letter {
+      text-transform: uppercase;
+    }
+    .chip.missing {
+      background: #ffbcaa;
+    }
+    .added {
+      animation: rise 0.35s ease-out;
+      background: var(--mint);
+      border-radius: 12px;
+      padding: 8px 18px;
+      font-size: 25px;
+      font-weight: 700;
+    }
+    #ring {
+      border-radius: 50%;
+      background: conic-gradient(#148260 var(--time, 0%), #dedbcc 0);
+      padding: 7px;
+    }
+    #ring span {
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--paper);
+      width: 86px;
+      height: 86px;
+      font-size: 18px;
+    }
+    details {
+      margin-top: 18px;
+      border: 1px solid #ffffff36;
+      border-radius: 16px;
+      padding: 16px 22px;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--mint);
+      font-weight: 650;
+    }
+    code {
+      display: block;
+      font: 16px/1.5 monospace;
+      overflow-wrap: anywhere;
+      margin-top: 14px;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-top: 17px;
+    }
+    #log {
+      height: 470px;
+      overflow: auto;
+      scrollbar-width: thin;
+      padding-right: 8px;
+    }
+    #log p {
+      margin: 12px 0;
+      padding: 14px 19px;
+      border-radius: 4px 20px 20px;
+      background: #ffffff10;
+      width: fit-content;
+      max-width: 93%;
+    }
+    #log strong {
+      display: block;
+      color: var(--mint);
+      font-size: 16px;
+      margin-bottom: 5px;
+    }
+    #log .you {
+      margin-left: auto;
+      background: #ffcb5619;
+      border-radius: 20px 4px 20px 20px;
+    }
+    .you strong {
+      color: var(--gold) !important;
+    }
+    #reply {
+      background: #031f1c77;
+      border: 1px solid #ffffff55;
+      min-width: 0;
+      flex: 1;
+      border-radius: 30px;
+      padding: 13px 20px;
+    }
+    #reply::placeholder,
+    #status {
+      color: #b5d3c8;
+    }
+    #status {
+      font-size: 16px;
+    }
+    meter {
+      width: 60px;
+    }
+    @media (max-width: 1240px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+      main {
+        max-width: 762px;
+      }
+      #log {
+        height: 240px;
+      }
+    }
+    @media (max-width: 760px) {
+      section, article, .dish, .field { min-width: 0; }
+      #voice { font-size: 16px; }
+      nav { gap: 6px; }
+      nav button { padding: 9px 12px; font-size: 16px; }
+      header,
+      nav,
+      .line,
+      .hero,
+      .row {
+        flex-wrap: wrap;
+      }
+      header {
+        margin-bottom: 12px;
+      }
+      h1 {
+        font-size: 38px;
+      }
+      #board {
+        height: auto;
+        padding: 18px;
+      }
+      .choices,
+      .pair {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .dish svg {
+        width: 135px;
+      }
+      button {
+        padding: 9px 14px;
+      }
+      #board h2 {
+        font-size: 27px;
+      }
+      #caption {
+        font-size: 20px;
+        min-height: 0;
+      }
+      .hero svg {
+        width: 85px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong><em>ıⅡı</em> openui-voice</strong>
+      <nav>
+        <button id="sound">Sound</button><button id="mic" aria-pressed="false">Mic off</button
+        ><meter id="level" aria-label="Microphone level" hidden></meter
+        ><button id="start">▶ Start demo</button>
+      </nav>
+    </header>
+    <div class="layout">
+      <section>
+        <div class="line">
+          <h1>Kitchen assistant</h1>
+          <div class="row"><i id="orb"></i><span id="voice">Ready</span></div>
+        </div>
+        <p id="caption"></p>
+        <div id="board"></div>
+        <details open>
+          <summary>OpenUI Lang</summary>
+          <code id="source"></code>
+        </details>
+      </section>
+      <article>
+        <div class="line">
+          <h2>Transcript</h2>
+          <label><input type="checkbox" checked id="captions" /> Captions</label>
+        </div>
+        <div id="log" role="log" tabindex="0" aria-label="Conversation"></div>
+        <form>
+          <input
+            id="reply"
+            aria-label="Your reply"
+            placeholder="Type a reply…"
+            autocomplete="off"
+            required
+          /><button id="send">Send</button>
+        </form>
+        <p role="status" id="status">Recorded OpenUI stream · Reply by voice or text</p>
+      </article>
+    </div>
+  </main>
+  <script src="./page.js"></script>
+</html>

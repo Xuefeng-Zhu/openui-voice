@@ -1,0 +1,70 @@
+data: {"stage": "recipes", "delta": "root = Stack([", "stable": false}
+
+data: {"stage": "recipes", "delta": "intro, citrus, ginger, pick])\n", "stable": true}
+
+data: {"stage": "recipes", "delta": "intro = TextCo", "stable": false}
+
+data: {"stage": "recipes", "delta": "ntent(\"Two ideas for chicken and rice.\")\n", "stable": true}
+
+data: {"stage": "recipes", "delta": "citrus = Card(", "stable": false}
+
+data: {"stage": "recipes", "delta": "[CardHeader(\"Lemon chicken pilaf\"), TextContent(\"A bright one-pot dinner with garlic and lemon.\")])\n", "stable": true}
+
+data: {"stage": "recipes", "delta": "ginger = Card(", "stable": false}
+
+data: {"stage": "recipes", "delta": "[CardHeader(\"Ginger chicken rice\"), TextContent(\"A savory rice bowl with fresh ginger and scallions.\")])\n", "stable": true}
+
+data: {"stage": "recipes", "delta": "pick = Buttons", "stable": false}
+
+data: {"stage": "recipes", "delta": "([Button(\"Lemon chicken\", @ToAssistant(\"lemon\")), Button(\"Ginger chicken\", @ToAssistant(\"ginger\"))])\n", "stable": true}
+
+data: {"stage": "setup", "delta": "root = Stack([", "stable": false}
+
+data: {"stage": "setup", "delta": "title, setup])\n", "stable": true}
+
+data: {"stage": "setup", "delta": "title = CardHe", "stable": false}
+
+data: {"stage": "setup", "delta": "ader(\"Let’s make %ingredient% chicken.\")\n", "stable": true}
+
+data: {"stage": "setup", "delta": "setup = Form(\"", "stable": false}
+
+data: {"stage": "setup", "delta": "setup\", Buttons([Button(\"Start cooking\", @ToAssistant(\"cook\"))]), [people, timer])\n", "stable": true}
+
+data: {"stage": "setup", "delta": "people = FormC", "stable": false}
+
+data: {"stage": "setup", "delta": "ontrol(\"How many servings, from 1 to 8\", Input(\"servings\", \"Servings\", \"number\", {required:true, numeric:true, min:1, max:8}))\n", "stable": true}
+
+data: {"stage": "setup", "delta": "timer = FormCo", "stable": false}
+
+data: {"stage": "setup", "delta": "ntrol(\"Timer in minutes, from 1 to 90, or say skip\", Input(\"minutes\", \"Minutes\", \"number\", {min:1, max:90}))\n", "stable": true}
+
+data: {"stage": "cook", "delta": "root = Stack([", "stable": false}
+
+data: {"stage": "cook", "delta": "recipe, check])\n", "stable": true}
+
+data: {"stage": "cook", "delta": "recipe = Card(", "stable": false}
+
+data: {"stage": "cook", "delta": "[CardHeader(\"Cooking for %servings%.\"), TextContent(\"For each serving, use half a cup of rice, a cup of broth and one chicken thigh. Brown the chicken with %ingredient%, stir in rice and broth, then cover and simmer until the rice is tender and the chicken is fully cooked.\")])\n", "stable": true}
+
+data: {"stage": "cook", "delta": "check = Button", "stable": false}
+
+data: {"stage": "cook", "delta": "(\"Check pantry\", @ToAssistant(\"pantry\"))\n", "stable": true}
+
+data: {"stage": "pantry", "delta": "$attempt = 0\nroot = Stack([", "stable": false}
+
+data: {"stage": "pantry", "delta": "TextContent(stock.note), TextContent(add.data.note), button])\n", "stable": true}
+
+data: {"stage": "pantry", "delta": "stock = Query(", "stable": false}
+
+data: {"stage": "pantry", "delta": "\"checkPantry\", {attempt:$attempt}, {note:\"\"})\n", "stable": true}
+
+data: {"stage": "pantry", "delta": "add = Mutation", "stable": false}
+
+data: {"stage": "pantry", "delta": "(\"addItem\", {item:\"%ingredient%\"})\n", "stable": true}
+
+data: {"stage": "pantry", "delta": "button = stock.failed ? Button(\"retry\", @Set($attempt, 1)) : Butto", "stable": false}
+
+data: {"stage": "pantry", "delta": "n(\"Add to shopping list\", @Run(add))\n", "stable": true}
+
+data: [DONE]
+
